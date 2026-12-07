@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#030305">
+  <meta name="description" content="Discover trusted apps from AB DEV STUDIO.">
+  <title>AB DEV APP STORE</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">AB</span><span>AB DEV <b>APP STORE</b></span></a>
+    <nav><a href="#explore">Explore</a><a href="#about">About</a></nav>
+    <div class="actions"><button id="loginBtn" class="button outline">Sign in</button><button id="registerBtn" class="button primary">Create account</button><button id="logoutBtn" class="button outline hidden">Sign out</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">AB DEV STUDIO · DIGITAL MARKETPLACE</div>
+      <h1>Discover apps.<br><span>Build what’s next.</span></h1>
+      <p>A curated destination for useful apps and software, published by trusted creators.</p>
+      <a class="button primary" href="#explore">Explore marketplace</a>
+      <div class="hero-note">SECURE DISCOVERY · VERIFIED ACCOUNTS · CLEAR RELEASE DETAILS</div>
+    </section>
+    <section id="explore" class="section">
+      <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2>Explore apps</h2><p>Find something useful for your everyday workflow.</p></div><span id="appCount" class="muted">Loading…</span></div>
+      <div class="filters"><input id="search" type="search" placeholder="Search apps…"><select id="category"><option value="">All categories</option><option>Tools</option><option>Productivity</option><option>Education</option><option>Entertainment</option><option>Games</option></select><select id="sort"><option value="new">Latest</option><option value="popular">Popular</option><option value="name">Name</option></select></div>
+      <div id="apps" class="app-grid"><div class="empty">Loading the marketplace…</div></div>
+    </section>
+    <section id="about" class="about"><div class="eyebrow">ABOUT THE PLATFORM</div><h2>Made for discovering<br>great software.</h2><p>AB DEV APP STORE is a digital marketplace project by AB DEV STUDIO. App releases are reviewed before they are made public. Always check the publisher and release details before installing software.</p></section>
+  </main>
+  <footer><span>© <span id="year"></span> AB DEV STUDIO</span><span>AB DEV APP STORE · Built for discovery</span></footer>
+  <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div class="eyebrow">YOUR ACCOUNT</div><h2 id="modalTitle">Sign in</h2><form id="authForm"><label id="nameLabel" class="hidden">Display name<input id="displayName" autocomplete="name"></label><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="10" autocomplete="current-password"></label><button class="button primary full" type="submit">Continue</button></form><p id="authMessage" class="notice"></p><p class="switch-auth"><span id="switchText">New here?</span> <button id="switchAuth">Create account</button></p></div></div>
+  <div id="toast" class="toast"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
