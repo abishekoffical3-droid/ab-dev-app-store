@@ -1,0 +1,22 @@
+const API="/api";
+const $=s=>document.querySelector(s);
+let authMode="login",currentUser=null,toastTimer;
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
+async function request(path,options={}){const res=await fetch(API+path,{credentials:"same-origin",...options,headers:{...(options.body instanceof FormData?{}:{"Content-Type":"application/json"}),...(options.headers||{})}});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.detail||data.message||"Request failed");return data}
+function openModal(mode){authMode=mode;$("#modal").classList.remove("hidden");$("#modalTitle").textContent=mode==="login"?"Sign in":"Create account";$("#nameLabel").classList.toggle("hidden",mode==="login");$("#displayName").required=mode==="register";$("#password").autocomplete=mode==="login"?"current-password":"new-password";$("#switchText").textContent=mode==="login"?"New here?":"Already registered?";$("#switchAuth").textContent=mode==="login"?"Create account":"Sign in";$("#authMessage").textContent=""}
+function closeModal(){$("#modal").classList.add("hidden")}
+function renderApps(items){$("#appCount").textContent=items.length+" apps";$("#apps").innerHTML=items.length?items.map(a=>`<article class="app-card"><div class="app-icon">${escapeHtml(a.name.slice(0,2).toUpperCase())}</div><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(a.short_description||"Discover this app from AB DEV STUDIO.")}</p><div class="app-meta"><span>${escapeHtml(a.category)} · ${escapeHtml(a.platform)}</span><span>↓ ${a.downloads_count||0}</span></div></article>`).join(""):'<div class="empty">No apps found yet. Check back soon.</div>'}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadApps(){const p=new URLSearchParams();if($("#search").value.trim())p.set("q",$("#search").value.trim());if($("#category").value)p.set("category",$("#category").value);p.set("sort",$("#sort").value);try{renderApps(await request("/apps?"+p))}catch(e){$("#apps").innerHTML='<div class="empty">Could not load apps. Please refresh.</div>';$("#appCount").textContent="Unavailable"}}
+async function refreshUser(){try{const d=await request("/auth/me");currentUser=d.user;$("#loginBtn").classList.add("hidden");$("#registerBtn").classList.add("hidden");$("#logoutBtn").classList.remove("hidden");$("#logoutBtn").textContent=currentUser.display_name||"Sign out"}catch{currentUser=null;$("#loginBtn").classList.remove("hidden");$("#registerBtn").classList.remove("hidden");$("#logoutBtn").classList.add("hidden")}}
+$("#loginBtn").addEventListener("click",()=>openModal("login"));
+$("#registerBtn").addEventListener("click",()=>openModal("register"));
+$("#logoutBtn").addEventListener("click",async()=>{try{await request("/auth/logout",{method:"POST"});toast("Signed out")}catch(e){toast(e.message)}await refreshUser()});
+$("#closeModal").addEventListener("click",closeModal);
+$("#modal").addEventListener("click",e=>{if(e.target===$("#modal"))closeModal()});
+$("#switchAuth").addEventListener("click",()=>openModal(authMode==="login"?"register":"login"));
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();const payload={email:$("#email").value.trim(),password:$("#password").value};if(authMode==="register")payload.display_name=$("#displayName").value.trim();try{const d=await request("/auth/"+(authMode==="login"?"login":"register"),{method:"POST",body:JSON.stringify(payload)});if(authMode==="login"){closeModal();toast("Welcome back");await refreshUser()}else{$("#authMessage").textContent=d.message+" Check server email/log output for the verification link in development."}}catch(err){$("#authMessage").textContent=err.message}});
+$("#search").addEventListener("input",()=>{clearTimeout(window.searchDelay);window.searchDelay=setTimeout(loadApps,250)});
+$("#category").addEventListener("change",loadApps);$("#sort").addEventListener("change",loadApps);
+$("#year").textContent=new Date().getFullYear();
+(async()=>{const params=new URLSearchParams(location.search);if(params.has("verify")){try{const d=await request("/auth/verify",{method:"POST",body:JSON.stringify({token:params.get("verify")})});toast(d.message);history.replaceState({}, "", "/")}catch(e){toast(e.message)}}await refreshUser();await loadApps()})();
